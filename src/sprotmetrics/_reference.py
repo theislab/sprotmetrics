@@ -26,6 +26,7 @@ __all__ = [
     "object_overlaps",
     "segmentation_agreement",
     "split_merge_stats",
+    "foreground_background_coverage",
 ]
 
 FAMILY = "segmentation_reference"
@@ -71,6 +72,47 @@ def foreground_agreement(predicted: np.ndarray, reference: np.ndarray) -> dict[s
         "foreground_recall": ratio(tp, tp + fn),
         "foreground_dice": ratio(2 * tp, 2 * tp + fp + fn),
         "foreground_iou": ratio(tp, tp + fp + fn),
+    }
+
+def foreground_background_coverage(
+    foreground_mask: np.ndarray,
+    cell_mask: np.ndarray,
+) -> dict[str, float]:
+    """Fraction of foreground occupied by cells and 1 minus fraction
+    of background occupied by cells.
+
+    Both masks are interpreted as binary masks: values greater than zero
+    represent foreground and cell pixels, respectively.
+    """
+    foreground = _as_labels(foreground_mask) > 0
+    cells = _as_labels(cell_mask) > 0
+
+    if foreground.shape != cells.shape:
+        raise ValueError("foreground_mask and cell_mask must have the same shape")
+
+    background = ~foreground
+
+    foreground_area = int(foreground.sum())
+    background_area = int(background.sum())
+
+    foreground_cells = int((foreground & cells).sum())
+    background_cells = int((background & cells).sum())
+
+    ffc = (
+        foreground_cells / foreground_area
+        if foreground_area > 0
+        else float("nan")
+    )
+
+    one_minus_fbc = (
+        1.0 - background_cells / background_area
+        if background_area > 0
+        else float("nan")
+    )
+
+    return {
+        "fraction_foreground_occupied_by_cells": float(ffc),
+        "one_minus_fraction_background_occupied_by_cells": float(one_minus_fbc),
     }
 
 

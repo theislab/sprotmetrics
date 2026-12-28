@@ -73,6 +73,7 @@ from sprotmetrics._reference import (
     object_overlaps,
     segmentation_agreement,
     split_merge_stats,
+    foreground_background_coverage,
 )
 from sprotmetrics._registry import (
     Direction,
@@ -171,6 +172,7 @@ __all__ = [
     "total_cv_ratio",
     "total_intensity",
     "variance_explained_by_covariate",
+    "foreground_background_coverage",
 ]
 
 __version__ = version("sprotmetrics")
